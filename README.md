@@ -1,0 +1,27 @@
+# Opening Trainer
+
+A chess opening trainer for Android. Enter your white and black lines, then drill them: you play one side, the opponent answers at random from your prepared branches. Includes Stockfish analysis with an evaluation bar. Works offline.
+
+## Get the APK (no Android Studio needed)
+
+1. Create a new empty repository on github.com (click **+** > **New repository**, name it `chess-opening-trainer`, leave "Add a README" unticked).
+2. On the new repository page click **uploading an existing file**.
+3. Unzip this project and drag **everything inside the folder** into the browser. Include the hidden `.github` folder (it holds the build recipe). If your file manager hides it, turn on "show hidden files".
+4. Click **Commit changes**.
+5. Open the **Actions** tab. A run called "Build Android APK" starts by itself and takes about 5 minutes.
+6. When it shows a green tick, open the run and download **opening-trainer-apk** at the bottom. Unzip it to get `app-debug.apk`.
+7. Copy the APK to your phone and open it. Android asks you to allow installs from this source the first time.
+
+To rebuild later, open Actions > Build Android APK > **Run workflow**.
+
+## What is inside
+
+- `www/` the app itself (plain HTML, chess.js and Stockfish 10 bundled locally)
+- `capacitor.config.json`, `package.json` wrap `www/` as an Android app with Capacitor
+- `.github/workflows/android.yml` builds the APK on GitHub's servers
+
+Your repertoire is stored on the phone. Use Repertoire > Backup to copy it somewhere safe.
+
+## Note
+
+The APK is a debug build, fine for personal use. Publishing on the Play Store needs a signed release build.

@@ -1,0 +1,16 @@
+{
+  "name": "chess-opening-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chess opening trainer with Stockfish analysis",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

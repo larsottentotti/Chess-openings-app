@@ -1,0 +1,8 @@
+{
+  "appId": "com.openingtrainer.app",
+  "appName": "Opening Trainer",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#2a2825"
+  }
+}
