@@ -14,6 +14,14 @@ A chess opening trainer for Android. Enter your white and black lines, then dril
 
 To rebuild later, open Actions > Build Android APK > **Run workflow**.
 
+## If some files will not upload
+
+Folders that start with a dot (`.github`) are hidden on Mac and sometimes skipped when you drag and drop. Without `.github/workflows/android.yml` GitHub has no build recipe, so no APK appears.
+
+Fix: in your repository click **Add file > Create new file**. In the name box type `.github/workflows/android.yml` (typing each `/` makes a folder). Paste the contents of `workflow-android.yml.txt` from this project, then click **Commit changes**.
+
+The `.gitignore` file is optional and can be skipped.
+
 ## What is inside
 
 - `www/` the app itself (plain HTML, chess.js and Stockfish 10 bundled locally)
