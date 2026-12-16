@@ -6,13 +6,21 @@ A chess opening trainer for Android. Enter your white and black lines, then dril
 
 1. Create a new empty repository on github.com (click **+** > **New repository**, name it `chess-opening-trainer`, leave "Add a README" unticked).
 2. On the new repository page click **uploading an existing file**.
-3. Unzip this project and drag **everything inside the folder** into the browser. Include the hidden `.github` folder (it holds the build recipe). If your file manager hides it, turn on "show hidden files".
+3. Unzip this project and drag **everything inside the folder** into the browser (include `debug.keystore`). Include the hidden `.github` folder (it holds the build recipe). If your file manager hides it, turn on "show hidden files".
 4. Click **Commit changes**.
 5. Open the **Actions** tab. A run called "Build Android APK" starts by itself and takes about 5 minutes.
 6. When it shows a green tick, open the run and download **opening-trainer-apk** at the bottom. Unzip it to get `app-debug.apk`.
 7. Copy the APK to your phone and open it. Android asks you to allow installs from this source the first time.
 
 To rebuild later, open Actions > Build Android APK > **Run workflow**.
+
+## Updating the app later
+
+1. In your repository open `www/index.html`, click the pencil icon, paste the new version, Commit changes. (Or Add file > Upload files and upload the new `www/index.html` over the old one.)
+2. The build runs again by itself. Download the new APK from Actions.
+3. Open it on your phone and tap Update. Your saved lines stay, because every build uses the same `debug.keystore`.
+
+Keep `debug.keystore` in the repository. If you ever install a build made without it, uninstall first and restore from Backup.
 
 ## If some files will not upload
 
