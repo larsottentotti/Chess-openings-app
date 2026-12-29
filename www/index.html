@@ -27,6 +27,7 @@
   --good:#8fcf6a; --bad:#ec7a6f; --info:#79b2ea; color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{
   background:var(--bg); color:var(--fg); font-family:var(--font); font-size:14px; line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -47,11 +48,6 @@ p{margin:0}
 .player{display:flex;align-items:center;gap:8px;font-weight:600;padding:2px}
 .swatch{width:18px;height:18px;border-radius:3px;border:1px solid var(--line);flex:none}
 .swatch.w{background:#f6f6f2}.swatch.b{background:#3a3835}
-.boardrow{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:stretch}
-.eval{position:relative;background:var(--evbg);border-radius:4px;overflow:hidden;min-height:120px}
-.eval .fill{position:absolute;left:0;right:0;bottom:0;height:50%;background:var(--evfg);transition:height .35s ease}
-.eval.flipped .fill{top:0;bottom:auto}
-.eval .num{position:absolute;left:0;right:0;text-align:center;font-size:10px;font-weight:700;line-height:1.1;padding:3px 0}
 .boardbox{position:relative;min-width:0}
 #board{
   position:relative;width:100%;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);
@@ -136,6 +132,8 @@ details[open] summary{margin-bottom:8px}
 .eng-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .eline{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:baseline}
 .pill{font-weight:700;text-align:center;border-radius:4px;padding:1px 4px;background:var(--panel2);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pill.w{background:#f4f4f1;color:#22231f;border-color:#c9cbc4}
+.pill.b{background:#3a3835;color:#f4f4f1;border-color:#3a3835}
 .pv{overflow-wrap:anywhere;font-size:12.5px}
 .pv b{font-weight:700}
 .err{color:var(--bad)}
@@ -155,15 +153,21 @@ details[open] summary{margin-bottom:8px}
   <div class="work">
     <section class="boardcol" aria-label="Chess board">
       <div class="player"><span class="swatch b" id="swTop"></span><span id="pTop">Opponent</span></div>
-      <div class="boardrow">
-        <div class="eval" id="evalbar" aria-label="Engine evaluation"><div class="fill" id="evalfill"></div><div class="num" id="evalnum"></div></div>
-        <div class="boardbox" id="boardbox"><div id="board"></div></div>
-      </div>
+      <div class="boardbox" id="boardbox"><div id="board"></div></div>
       <div class="player"><span class="swatch w" id="swBot"></span><span id="pBottom">You</span></div>
       <div class="boardtools">
         <button type="button" class="btn sm" id="btnFlip">Flip board</button>
       </div>
       <div class="moves" id="moves" aria-label="Moves played"></div>
+
+      <section class="card" id="paneEng">
+        <div class="eng-head">
+          <h2>Engine moves</h2>
+          <label class="chk"><input type="checkbox" id="engOn"> Stockfish on</label>
+        </div>
+        <div class="muted small" id="engStatus">Starting engine…</div>
+        <div id="engLines" style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
     </section>
 
     <aside class="panel">
@@ -226,15 +230,6 @@ details[open] summary{margin-bottom:8px}
             <div class="row"><button type="button" class="btn sm" id="btnCopy">Copy backup</button><button type="button" class="btn sm" id="btnRestore">Load pasted backup</button></div>
           </div>
         </details>
-      </section>
-
-      <section class="card" id="paneEng">
-        <div class="eng-head">
-          <h2>Stockfish</h2>
-          <label class="chk"><input type="checkbox" id="engOn" checked> Analyse</label>
-        </div>
-        <div class="muted small" id="engStatus">Starting engine…</div>
-        <div id="engLines" style="display:flex;flex-direction:column;gap:8px"></div>
       </section>
     </aside>
   </div>
@@ -572,7 +567,6 @@ function updatePlayers(){
   }
   $('#pBottom').textContent=label(bottom);$('#pTop').textContent=label(top);
   $('#swBot').className='swatch '+bottom;$('#swTop').className='swatch '+top;
-  $('#evalbar').classList.toggle('flipped',S.flip);
 }
 
 /* ---------- training ---------- */
@@ -837,6 +831,9 @@ $('#btnRestore').addEventListener('click',function(){
 function setTab(tab){
   if(S.tab===tab)return;
   S.tab=tab;
+  $('#engOn').checked=ENG_PREF[tab];
+  if(!engOn()&&E.searching&&E.w){E.pending=null;E.w.postMessage('stop');E.lines={};E.cur=null;}
+  engRender();
   Array.prototype.forEach.call($('#tabs').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===tab));});
   $('#paneTrain').hidden=tab!=='train';$('#paneRep').hidden=tab!=='rep';
   clearTimeout(S.train.timer);closePromo();
@@ -858,6 +855,7 @@ function renderAll(){
 }
 
 /* ---------- Stockfish ---------- */
+var ENG_PREF={train:false,rep:true};
 var E={w:null,ok:false,failed:false,searching:false,pending:null,cur:null,turn:'w',lines:{},timer:0};
 function engOn(){return $('#engOn').checked;}
 function engStart(){
@@ -908,6 +906,7 @@ function engUpdate(){
   else engRun(fen);
 }
 $('#engOn').addEventListener('change',function(){
+  ENG_PREF[S.tab]=engOn();
   if(engOn()){engUpdate();}
   else{
     if(E.searching&&E.w){E.pending=null;E.w.postMessage('stop');}
@@ -941,34 +940,28 @@ function pvText(fen,pv,max){
   return out.join(' ');
 }
 function engRender(){
-  var st=$('#engStatus'),box=$('#engLines'),bar=$('#evalfill'),num=$('#evalnum');
+  var st=$('#engStatus'),box=$('#engLines');
   box.textContent='';
-  if(!engOn()){st.textContent='Engine off.';bar.style.height='50%';num.textContent='';return;}
+  if(!engOn()){st.className='muted small';st.textContent='Stockfish is off.';return;}
   if(E.failed){
     st.textContent='The engine could not load here. The board and drills still work.';
-    st.className='muted small err';bar.style.height='50%';num.textContent='';return;
+    st.className='muted small err';return;
   }
   st.className='muted small';
   if(!E.ok){st.textContent='Starting engine…';return;}
   var l1=E.lines[1];
   if(!l1){st.textContent='Thinking…';return;}
-  st.textContent='Depth '+l1.depth+(E.searching?' · searching':' · done');
-  var sc=whiteScore(l1);
-  var share=50+50*(2/(1+Math.exp(-0.00368208*sc.cp))-1);
-  share=Math.max(2,Math.min(98,share));
-  bar.style.height=share+'%';
-  num.textContent=fmtScore(sc);
-  var whiteAhead=sc.cp>=0;
-  var atBottom=S.flip?!whiteAhead:whiteAhead;
-  num.style.top=atBottom?'auto':'0';num.style.bottom=atBottom?'0':'auto';
-  num.style.color=whiteAhead?'#222':'#f4f4f1';
-  num.style.textShadow='none';
+  st.textContent='Depth '+l1.depth+(E.searching?' · searching':' · done')+' · + means better for White';
   [1,2,3].forEach(function(k){
     var l=E.lines[k];if(!l)return;
+    var sc=whiteScore(l);
     var row=el('div','eline');
-    row.appendChild(el('span','pill',fmtScore(whiteScore(l))));
-    var pv=el('span','pv');
-    try{pv.textContent=pvText(E.cur,l.pv,9);}catch(e){pv.textContent=l.pv.slice(0,6).join(' ');}
+    row.appendChild(el('span','pill '+(sc.cp>=0?'w':'b'),fmtScore(sc)));
+    var txt;
+    try{txt=pvText(E.cur,l.pv,8);}catch(e){txt=l.pv.slice(0,6).join(' ');}
+    var parts=txt.split(' '),pv=el('span','pv');
+    pv.appendChild(el('b',null,parts[0]));
+    if(parts.length>1)pv.appendChild(document.createTextNode(' '+parts.slice(1).join(' ')));
     row.appendChild(pv);box.appendChild(row);
   });
 }
