@@ -22,6 +22,10 @@ To rebuild later, open Actions > Build Android APK > **Run workflow**.
 
 Keep `debug.keystore` in the repository. If you ever install a build made without it, uninstall first and restore from Backup.
 
+## App icon
+
+The icon (dark knight in front, white queen and bishop behind, black background) lives in `icons/`. The build copies it into the Android app automatically. The upload needs the whole `icons` folder.
+
 ## If some files will not upload
 
 Folders that start with a dot (`.github`) are hidden on Mac and sometimes skipped when you drag and drop. Without `.github/workflows/android.yml` GitHub has no build recipe, so no APK appears.

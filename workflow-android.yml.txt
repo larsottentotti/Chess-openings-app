@@ -29,6 +29,9 @@ jobs:
       - name: Copy the web app into Android
         run: npx cap sync android
 
+      - name: Install the app icon
+        run: cp -r icons/res/. android/app/src/main/res/
+
       - name: Use the same signing key every time, so updates install over the old app
         run: |
           mkdir -p ~/.android
